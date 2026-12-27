@@ -18,6 +18,7 @@ if config.config_file_name is not None:
 # from myapp import mymodel
 # target_metadata = mymodel.Base.metadata
 from cocktails.db.model import init_metadata
+from cocktails.service.deps.base import AppSettings
 
 target_metadata = init_metadata()
 
@@ -25,6 +26,9 @@ target_metadata = init_metadata()
 # can be acquired:
 # my_important_option = config.get_main_option("my_important_option")
 # ... etc.
+
+def _get_pg_dsn() -> str:
+    return AppSettings().pg_dsn
 
 
 def run_migrations_offline() -> None:
@@ -39,9 +43,8 @@ def run_migrations_offline() -> None:
     script output.
 
     """
-    url = config.get_main_option("sqlalchemy.url")
     context.configure(
-        url=url,
+        url=_get_pg_dsn(),
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
@@ -62,7 +65,7 @@ def run_migrations_online() -> None:
     files. Any other option provided by the config file is used as it is.
 
     """
-    db_url = os.getenv("POSTGRES_CONNECTION_STRING")
+    db_url = _get_pg_dsn()
     kwargs = {"url": db_url} if db_url else {}
 
     connectable = engine_from_config(

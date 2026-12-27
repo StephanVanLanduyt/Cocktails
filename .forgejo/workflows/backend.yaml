@@ -10,8 +10,8 @@ on:
 
 env:
   WORKING_DIR: "./backend"
-  MANIFEST_PATH: 'apps/cocktails/manifests/backend.yaml'
-  IMAGE_YAML_PATH: '.spec.template.spec.containers[0].image'
+  MANIFEST_PATH: 'apps/cocktails/manifests/backend.yaml,apps/cocktails/manifests/db-job.yaml'
+  IMAGE_YAML_PATH: '.spec.template.spec.containers[0].image,.spec.template.spec.containers[0].image'
   REGISTRY_HOST: 192.168.1.4:23000
   IMAGE_NAME: 192.168.1.4:23000/stephanvanlanduyt/cocktails-backend
   CLONE_URL: 192.168.1.4:23000/StephanVanLanduyt/kluster.git

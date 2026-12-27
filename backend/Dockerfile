@@ -61,25 +61,15 @@ WORKDIR ${PROJECT_DIR}
 
 # Install the previously built package
 
-COPY entrypoint.sh ./entrypoint.sh
-RUN chmod +x ./entrypoint.sh
-# COPY log_conf.json ./log_conf.json
 COPY alembic.ini ./alembic.ini
 COPY db_admin ./db_admin
 
 COPY src/ .
-
-# COPY --from=builder ${PROJECT_DIR}/dist/*.whl /tmp/
-
-# RUN python -m pip install --no-deps /tmp/*.whl && rm /tmp/*.whl
 
 # Do not run AS root
 RUN groupadd -r admin && useradd -m -r -g admin admin
 USER admin
 
 EXPOSE ${APP_BIND_PORT}
-ENTRYPOINT ["bash", "entrypoint.sh"]
 
-# # command to run on container start
-# CMD [ "python", "./cocktails/main.py" ]
-# CMD ["uvicorn", "./cocktails/main:app", "--host", "${APP_BIND_HOST}", "--port", ${APP_BIND_PORT}]
+CMD ["sh", "-c", "exec uvicorn cocktails.main:app --host \"${APP_BIND_HOST}\" --port \"${APP_BIND_PORT}\""]
