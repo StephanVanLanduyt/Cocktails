@@ -2,7 +2,7 @@ name: Build & Release
 
 on:
   push:
-    branches: 
+    branches:
       - master
     paths:
       - 'backend/**'
@@ -60,11 +60,14 @@ jobs:
     name: Create and Push Multi-Arch Manifest
     needs: [setup, build]
     runs-on: docker
+    outputs:
+      manifest_digest: ${{ steps.merge.outputs.digest }}
     container:
       env:
         DOCKER_HOST: tcp://docker-in-docker:2375
     steps:
       - name: Run Merge Manifest Template
+        id: merge
         uses: http://192.168.1.4:23000/StephanVanLanduyt/pipelines/merge-manifest@master
         with:
           registry_host: ${{ env.REGISTRY_HOST }}
@@ -86,5 +89,6 @@ jobs:
           image_yaml_path: ${{ env.IMAGE_YAML_PATH }}
           image_name: ${{ env.IMAGE_NAME }}
           new_tag: ${{ needs.setup.outputs.image_tag }}
+          image_digest: ${{ needs.merge-manifest.outputs.manifest_digest }}
           clone_url: ${{ env.CLONE_URL }}
           git_token: ${{ secrets.GITOPS_PUSH_TOKEN }}
